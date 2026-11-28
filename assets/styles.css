@@ -143,7 +143,7 @@ input[aria-invalid=true]{border-color:var(--err);box-shadow:0 0 0 1px var(--err)
 /* ---- touch devices: comfortable targets ----------------------------------- */
 @media(hover:none) and (pointer:coarse){footer a{display:flex;align-items:center;min-height:44px;padding:4px 0}.crumb a{display:inline-block;padding:10px 0}.pills .chip{min-height:44px}}
 
-/* ---- 404 / simple message pages ------------------------------------------ */
+/* --- 404 / simple message pages ------------------------------------------ */
 .nf{text-align:center;padding:clamp(24px,5vw,56px)}
 .nf .big{font-size:clamp(4rem,18vw,8rem);line-height:1;font-weight:600;color:var(--green);margin:0 0 8px;letter-spacing:-.03em}
 .nf p{margin-inline:auto}.nf .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
