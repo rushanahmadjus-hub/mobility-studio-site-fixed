@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book an Appointment | The Mobility Studio</title><meta name="description" content="Request an appointment at The Mobility Studio. Tell us what you need help with and when suits you, and we will confirm a time with you."><meta name="theme-color" content="#ece6d6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141a0f" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website"><meta property="og:site_name" content="The Mobility Studio"><meta property="og:title" content="Book an Appointment | The Mobility Studio"><meta property="og:description" content="Request an appointment at The Mobility Studio. Tell us what you need help with and when suits you, and we will confirm a time with you."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Book an Appointment | The Mobility Studio"><meta name="twitter:description" content="Request an appointment at The Mobility Studio. Tell us what you need help with and when suits you, and we will confirm a time with you.">
+<link rel="stylesheet" href="assets/styles.css"></head>
+<body id="top"><a class="skip" href="#main">Skip to content</a>
+<header><div class="bar glass"><a class="logo" href="index.html" aria-label="The Mobility Studio, home"><img class="logo-mark" src="assets/logo-mark.png" alt="" width="34" height="34"><span>The Mobility Studio</span></a>
+<button class="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><span class="bars" aria-hidden="true"></span></button>
+<nav id="nav" class="glass" aria-label="Main"><ul><li><a href="conditions.html">Conditions</a></li><li><a href="services.html">Services</a></li><li><a href="approach.html">Our approach</a></li><li><a href="membership.html">Membership</a></li><li><a href="insights.html">Insights</a></li><li class="only-m"><a class="btn" href="book.html">Book an appointment</a></li></ul></nav>
+<a class="btn" href="book.html">Book an appointment</a></div></header>
+<main class="wrap" id="main"><section class="ph1"><p class="crumb"><a href="index.html">Home</a> / Book</p><div class="glass pad"><h1>Ready to take the first step?</h1><p class="lead">Request an appointment and we will confirm a time with you. A request is not a confirmed booking until you receive confirmation.</p>
+<p class="okbox" id="ctx" role="status" hidden></p>
+<form id="bf" novalidate>
+<label>Your name<input id="n" name="n" required autocomplete="name"><span class="err" id="err-n"></span></label>
+<label>Phone number<input id="p" name="p" type="tel" required autocomplete="tel" inputmode="tel"><span class="err" id="err-p"></span></label>
+<label>What would you like help with?<select id="reason"><option>Pain or discomfort</option><option>Injury</option><option>Recovery after surgery</option><option>Strength or fitness</option><option>Not sure yet</option></select></label>
+<label>Service of interest<select id="svc"><option>Not sure yet</option><option>Physiotherapy</option><option>Chiropractic care</option><option>Pilates</option><option>Gym and strength</option><option>Rehabilitation</option></select></label>
+<fieldset class="fs"><legend>Preferred times (optional)</legend><div class="chips" id="tm"></div></fieldset>
+<div class="alert" id="form-alert" role="alert" hidden></div>
+<button class="btn" type="submit">Request an appointment</button></form>
+<div id="done" hidden role="status"></div>
+<p class="note">If you have sudden severe pain, weakness, numbness or loss of bladder or bowel control, seek urgent medical care instead of requesting an appointment.</p></div></section></main>
+<footer><div class="wrap"><div class="cols glass">
+<div><h2 class="fh">Conditions</h2><a href="conditions.html#Back%20pain">Back pain</a><a href="conditions.html#Neck%20pain">Neck pain</a><a href="conditions.html#Shoulder%20pain">Shoulder pain</a><a href="conditions.html#Knee%20pain">Knee pain</a><a href="conditions.html#Sports%20injury">Sports injuries</a></div>
+<div><h2 class="fh">Services</h2><a href="services.html#Physiotherapy">Physiotherapy</a><a href="services.html#Chiropractic%20care">Chiropractic care</a><a href="services.html#Pilates">Pilates</a><a href="services.html#Gym%20and%20strength">Gym and strength</a><a href="services.html#Rehabilitation">Rehabilitation</a></div>
+<div><h2 class="fh">About</h2><a href="approach.html">Our approach</a><a href="approach.html#journey">Your journey</a><a href="membership.html">Membership</a><a href="insights.html">Insights</a></div>
+<div><h2 class="fh">Studio</h2><a href="book.html">Book an appointment</a><a href="portal.html">Patient portal</a><a href="disclaimer.html">Medical disclaimer</a></div>
+</div><p class="disc">Information on this site is educational and does not replace an individual clinical assessment. If you have sudden severe pain, weakness, numbness, loss of bladder or bowel control, or have had a serious injury, seek urgent medical care.</p><p class="copy-r">&copy; <span id="yr">2026</span> The Mobility Studio. All rights reserved.</p></div></footer>
+<script src="assets/site.js"></script>
+<script>(function(){
+var q=new URLSearchParams(location.search),r=document.getElementById('reason'),sv=document.getElementById('svc'),tm=document.getElementById('tm'),f=document.getElementById('bf'),al=document.getElementById('form-alert'),d=document.getElementById('done'),ctx=document.getElementById('ctx'),n=document.getElementById('n'),p=document.getElementById('p');
+function setv(el,v){[].forEach.call(el.options,function(o){if(o.text===v)el.value=v})}
+var c=q.get('concern'),sr=null;try{sr=sessionStorage.getItem('tms_reason')}catch(e){}
+if(c)setv(r,/Post-surgery/.test(c)?'Recovery after surgery':/Sports/.test(c)?'Injury':/strength|flexibility|posture/i.test(c)?'Strength or fitness':'Pain or discomfort');else if(sr)setv(r,sr);
+if(q.get('service'))setv(sv,q.get('service'));
+var it=q.get('interest'),known={'Individual sessions':'','Pilates programmes':'Pilates','Gym membership':'Gym and strength','Rehabilitation packages':'Rehabilitation'};
+if(it&&Object.prototype.hasOwnProperty.call(known,it)){if(known[it])setv(sv,known[it]);ctx.textContent='You\u2019re asking about: '+it+'.';ctx.hidden=false}else it='';
+['Weekday mornings','Weekday afternoons','Evenings','Weekends'].forEach(function(t){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed','false');b.onclick=function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};tm.appendChild(b)});
+function vN(){var ok=n.value.trim().length>=2;TMS.fieldError(n,ok?'':'Please enter your name.');return ok}
+function vP(){var v=p.value.trim(),dg=v.replace(/\D/g,''),ok=/^[+\d\s().\-]+$/.test(v)&&dg.length>=7&&dg.length<=15;TMS.fieldError(p,ok?'':(v?'That phone number doesn\u2019t look right. Use digits, with an optional + and area code.':'Please enter a phone number we can reach you on.'));return ok}
+n.addEventListener('blur',function(){if(n.value)vN()});p.addEventListener('blur',function(){if(p.value)vP()});
+n.addEventListener('input',function(){if(n.hasAttribute('aria-invalid'))vN()});p.addEventListener('input',function(){if(p.hasAttribute('aria-invalid'))vP()});
+TMS.handleSubmit(f,al,{
+ validate:function(){var a=vN(),b=vP();if(!a||!b){(a?p:n).focus();return null}
+  var t=[].filter.call(tm.children,function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return x.textContent}).join(', ')||'Any time';
+  return{name:n.value.trim(),phone:p.value.trim(),reason:r.value,service:sv.value,preferred_times:t,interest:it}},
+ success:function(x){var E=TMS.esc;
+  d.innerHTML='<h2>Thank you, '+E(x.name)+'</h2><p>We have your request and will contact you on '+E(x.phone)+' to confirm a time. It is not a confirmed booking until you hear from us.</p><div class="sum"><div><b>Help with</b>'+E(x.reason)+'</div><div><b>Service</b>'+E(x.service)+'</div><div><b>Preferred times</b>'+E(x.preferred_times)+'</div></div><button class="btn alt" id="ed" type="button">Edit request</button>';
+  d.hidden=false;f.hidden=true;d.tabIndex=-1;d.scrollIntoView({behavior:'smooth',block:'center'});d.focus({preventScroll:true});
+  document.getElementById('ed').onclick=function(){d.hidden=true;f.hidden=false;n.focus()}}
+});})();</script></body></html>

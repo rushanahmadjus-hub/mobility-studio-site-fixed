@@ -1,0 +1,98 @@
+(function(){
+var root=document.documentElement,mb=document.querySelector('.menu'),nv=document.getElementById('nav');
+
+/* ---- mobile menu ---------------------------------------------------------- */
+function setMenu(open){
+  if(!mb||!nv)return;
+  nv.classList.toggle('open',open);
+  root.classList.toggle('nav-open',open);
+  mb.setAttribute('aria-expanded',open?'true':'false');
+  mb.setAttribute('aria-label',open?'Close menu':'Open menu');
+}
+if(mb&&nv){
+  mb.addEventListener('click',function(){setMenu(!nv.classList.contains('open'))});
+  nv.addEventListener('click',function(e){if(e.target.closest('a'))setMenu(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nv.classList.contains('open')){setMenu(false);mb.focus()}});
+  document.addEventListener('click',function(e){if(!e.target.closest('header'))setMenu(false)});
+  matchMedia('(min-width:941px)').addEventListener('change',function(e){if(e.matches)setMenu(false)});
+}
+
+/* ---- copyright year -------------------------------------------------------- */
+var yr=document.getElementById('yr');if(yr)yr.textContent=new Date().getFullYear();
+
+/* ---- pointer effects (mouse only, respects reduced motion) ------------------- */
+if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  document.addEventListener('pointermove',function(e){var t=e.target.closest&&e.target.closest('.tilt');if(!t)return;var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform='rotateY('+(x*8)+'deg) rotateX('+(-y*8)+'deg)'});
+  document.querySelectorAll('.tilt').forEach(function(t){t.addEventListener('pointerleave',function(){t.style.transform=''})});
+  var hp=document.getElementById('hp'),hr=document.getElementById('hero');
+  if(hr&&hp)hr.addEventListener('pointermove',function(e){var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hp.style.transform='rotateY('+(x*5)+'deg) rotateX('+(-y*4)+'deg)'});
+}
+
+/* ---- reveal on scroll ---------------------------------------------------------- */
+var rv=document.querySelectorAll('.rv');
+if('IntersectionObserver' in window){
+  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target)}})},{threshold:.12});
+  rv.forEach(function(x){o.observe(x)});
+}else rv.forEach(function(x){x.classList.add('in')});
+
+/* ---- forms: validation messages + sending ----------------------------------------- */
+var TMS=window.TMS=window.TMS||{};
+/* Submissions are POSTed as JSON to this endpoint (FormSubmit, emailing the studio).
+   If it is emptied, forms run in demo mode: they validate and show the success message but deliver nothing. */
+TMS.formEndpoint='https://formsubmit.co/ajax/rushan@themobilitystudio.com';
+
+TMS.fieldError=function(input,msg){
+  var box=input.parentNode.querySelector('.err');
+  if(!box)return;
+  if(!box.id)box.id='err-'+(input.name||input.id);
+  box.textContent=msg||'';
+  if(msg){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',box.id)}
+  else{input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')}
+};
+
+TMS.send=function(data){
+  return new Promise(function(resolve,reject){
+    if(!TMS.formEndpoint){setTimeout(resolve,350);return}
+    var body=Object.assign({},data);
+    if(/formsubmit\.co/.test(TMS.formEndpoint)){body._subject=data.email?'Patient portal waitlist: new sign-up':'New appointment request from the website';body._template='table';body._captcha='false'}
+    var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort()},12000);
+    fetch(TMS.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+      .then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('HTTP '+r.status);return r.json().catch(function(){return {}})})
+      .then(function(j){if(j&&(j.success===false||j.success==='false'))throw new Error(j.message||'rejected');resolve()})
+      .catch(function(e){clearTimeout(timer);reject(e)});
+  });
+};
+
+TMS.esc=function(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+/* Wraps a submit handler with a busy state, an error banner and focus management. */
+TMS.handleSubmit=function(form,alertBox,run){
+  var btn=form.querySelector('[type=submit]'),label=btn.textContent;
+  form.addEventListener('submit',function(e){
+    e.preventDefault();alertBox.hidden=true;alertBox.textContent='';
+    var payload=run.validate();if(!payload)return;
+    btn.disabled=true;btn.textContent='Sending…';form.setAttribute('aria-busy','true');
+    TMS.send(payload).then(function(){run.success(payload)}).catch(function(){
+      alertBox.textContent='Sorry, we couldn’t send that just now. Please check your connection and try again. Your details are still here.';
+      alertBox.hidden=false;
+    }).then(function(){btn.disabled=false;btn.textContent=label;form.removeAttribute('aria-busy')});
+  });
+};
+})();
+
+/* ---- interactivity: scroll progress, sticky-header state, back-to-top, staggered reveal ---- */
+(function(){
+var hd=document.querySelector('header'),pr=document.createElement('div'),tt=document.createElement('button'),tick=false;
+pr.className='progress';pr.setAttribute('aria-hidden','true');document.body.appendChild(pr);
+tt.className='totop';tt.type='button';tt.setAttribute('aria-label','Back to top');
+tt.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4 10l6-6 6 6"/></svg>';
+tt.addEventListener('click',function(){window.scrollTo({top:0})});document.body.appendChild(tt);
+function upd(){tick=false;var y=window.scrollY,h=document.documentElement.scrollHeight-innerHeight;
+ pr.style.transform='scaleX('+(h>0?Math.min(1,y/h):0)+')';if(hd)hd.classList.toggle('scrolled',y>12);tt.classList.toggle('show',y>700)}
+addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();
+var items=document.querySelectorAll('.cards>*,.tiles>*,.pills li,footer .cols>div');
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1,rootMargin:'0px 0px -30px 0px'});
+ items.forEach(function(el,i){var sib=[].indexOf.call(el.parentNode.children,el);el.style.setProperty('--d',Math.min(sib,6)*.07+'s');el.classList.add('rvi');io.observe(el)});
+}
+})();
