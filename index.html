@@ -42,11 +42,12 @@
 <div><h2 class="fh">Studio</h2><a href="book.html">Book an appointment</a><a href="portal.html">Patient portal</a><a href="privacy.html">Privacy notice</a><a href="disclaimer.html">Medical disclaimer</a></div>
 </div><p class="disc">Information on this site is educational and does not replace an individual clinical assessment. If you have sudden severe pain, weakness, numbness, loss of bladder or bowel control, or have had a serious injury, seek urgent medical care.</p><p class="copy-r">&copy; <span id="yr">2026</span> The Mobility Studio™. All rights reserved.</p><p class="copy-r dev">Developed by <a href="https://potli.world" target="_blank" rel="noopener">Potli</a></p></div></footer>
 <a class="btn dock" href="book.html">Book an appointment</a>
-<script src="assets/data.js"></script><script src="assets/site.js"></script>
+<script src="assets/data.js"></script><script src="assets/site.js"></script><script src="assets/react.js"></script>
 <script>var sel={},ch=document.getElementById('chips'),rec=document.getElementById('rec'),kn=document.getElementById('know');
 Object.keys(G).forEach(function(k){var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=k;b.setAttribute('aria-pressed','false');b.onclick=function(){sel[k]=!sel[k];b.setAttribute('aria-pressed',!!sel[k]);upd()};ch.appendChild(b)});
 function upd(){var ks=Object.keys(sel).filter(function(k){return sel[k]});
-if(!ks.length){rec.innerHTML='<li><span>Select a concern or goal to see where to start.</span></li>';kn.innerHTML='';return}
+if(!ks.length){rec.innerHTML='<li><span>Select a concern or goal to see where to start.</span></li>';kn.innerHTML='';if(window.TMSC)TMSC.set([]);return}
+if(window.TMSC)TMSC.set(ks);
 var m={};ks.forEach(function(k){G[k][0].forEach(function(s,i){var o=m[s[0]]=m[s[0]]||{n:0,r:[]};o.n+=4-i;o.r.push([k,s[1]])})});
 rec.innerHTML=Object.keys(m).sort(function(a,b){return m[b].n-m[a].n}).slice(0,4).map(function(s){return '<li><strong>'+s+'</strong>'+m[s].r.slice(0,3).map(function(r){return '<span>'+(ks.length>1?r[0]+': ':'')+r[1]+'</span>'}).join('')+'</li>'}).join('');
 kn.innerHTML='<h3 class="h4">Worth knowing</h3>'+ks.slice(0,3).map(function(k){return '<p><strong>'+k+':</strong> '+G[k][1]+'</p>'}).join('');

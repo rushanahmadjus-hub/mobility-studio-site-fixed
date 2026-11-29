@@ -549,3 +549,22 @@ a.chip{text-decoration:none}.pills a.chip{display:inline-flex;align-items:center
 
 .prose h2{scroll-margin-top:90px}.prose ol,.prose ul{padding-left:1.3em}.copy-r.dev{margin-top:2px}.copy-r.dev a{color:inherit;text-decoration:underline;text-underline-offset:3px}.copy-r.dev a:hover{color:var(--green-d)}
 footer .copy-r.dev a{display:inline;min-height:0;padding:0;background:none}
+
+/* ---- condition-reactive figure ---- */
+.pose-fig.cond{opacity:0;transition:opacity .45s ease}
+.pose-fig.cond.on{opacity:1}
+.pose-fig.pf-off{opacity:0;transition:opacity .45s ease}
+.cfig{color:var(--green);overflow:visible}
+.cfig .gnd{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.pose-fig .hl-halo,.cfig .hl-halo{fill:var(--sun);opacity:.3}
+.pose-fig .hl-ring,.cfig .hl-ring{fill:none;stroke:var(--sun);stroke-width:1.6}
+.figbox{display:none;align-items:center;gap:16px;margin:0 0 18px}
+.figbox.on{display:flex}
+.figbox .cfig{width:92px;height:auto;flex:none}
+.figcap{margin:0;font-size:.92rem;line-height:1.4}
+.figcap strong{font-weight:600}
+.figcap span{color:var(--muted);font-size:.82rem}
+.ph1.has-fig{position:relative}
+.ph1.has-fig .cfig-page{position:absolute;right:0;top:clamp(28px,5vw,60px);width:clamp(60px,9vw,104px);height:auto;pointer-events:none}
+.ph1.has-fig h1,.ph1.has-fig .lead{padding-right:calc(clamp(60px,9vw,104px) + 16px)}
+@media print{.cfig-page,.figbox{display:none!important}}
