@@ -55,11 +55,14 @@ TMS.send=function(data){
     if(!TMS.formEndpoint){setTimeout(resolve,350);return}
     var body=Object.assign({},data);
     if(/formsubmit\.co/.test(TMS.formEndpoint)){body._subject=data.form==='portal-waitlist'?'Patient portal waitlist: new sign-up':'New appointment request from the website';body._template='table';body._captcha='false'}
-    var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort()},12000);
+    var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort()},20000);
     fetch(TMS.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
-      .then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('HTTP '+r.status);return r.json().catch(function(){return {}})})
-      .then(function(j){if(j&&(j.success===false||j.success==='false'))throw new Error(j.message||'rejected');resolve()})
-      .catch(function(e){clearTimeout(timer);reject(e)});
+      .then(function(r){clearTimeout(timer);return r.text().then(function(t){
+        var j={};try{j=JSON.parse(t)}catch(x){}
+        if(!r.ok)throw new Error('HTTP '+r.status+' '+t.replace(/\s+/g,' ').slice(0,200));
+        if(j&&(j.success===false||j.success==='false'))throw new Error('FormSubmit replied: '+(j.message||t.replace(/\s+/g,' ').slice(0,200)));
+        resolve()})})
+      .catch(function(e){clearTimeout(timer);if(e&&e.name==='AbortError')e=new Error('No reply within 20 seconds');else if(e&&e.name==='TypeError')e=new Error('Request blocked or no connection ('+e.message+'). Open the page from your website address, not from a file on your computer.');reject(e)});
   });
 };
 
@@ -84,8 +87,10 @@ TMS.handleSubmit=function(form,alertBox,run){
       run.success(payload);
       var d=document.getElementById('done');
       if(d){if(!d.querySelector('.tick'))d.insertAdjacentHTML('afterbegin',TMS.tick);d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
-    }).catch(function(){
-      alertBox.textContent='Sorry, we couldn’t send that just now. Please check your connection and try again. Your details are still here.';
+    }).catch(function(err){
+      var why=err&&err.message?err.message:String(err);
+      try{console.warn('Form send failed:',why)}catch(x){}
+      alertBox.textContent='Sorry, we couldn’t send that just now. Please check your connection and try again. Your details are still here.'+(/[?&]debug\b/.test(location.search)?' [Debug: '+why+']':'');
       alertBox.hidden=false;
     }).then(function(){btn.disabled=false;btn.textContent=label;form.removeAttribute('aria-busy');form.classList.remove('sending','leaving')});
   });
