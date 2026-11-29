@@ -583,9 +583,9 @@ footer .copy-r.dev a{display:inline;min-height:0;padding:0;background:none}
 
 /* Form submit: pose-to-pose (rest -> sending -> exit -> confirmation) */
 #bf{transition:opacity .3s ease,transform .3s cubic-bezier(.4,0,.2,1)}
-#bf label,#bf fieldset,#bf .consent,#bf .formnote{transition:opacity .3s ease}
-#bf.sending{transform:scale(.992);pointer-events:none}
-#bf.sending label,#bf.sending fieldset,#bf.sending .consent,#bf.sending .formnote{opacity:.5}
+#bf label,#bf fieldset,#bf .consent,#bf .formnote{transition:opacity .35s ease,filter .35s ease}
+#bf.sending{transform:scale(.975);pointer-events:none}
+#bf.sending label,#bf.sending fieldset,#bf.sending .consent,#bf.sending .formnote{opacity:.4;filter:grayscale(.6) blur(1.2px)}
 #bf [type=submit]{transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
 #bf.sending [type=submit]{transform:scale(.96)}
 #bf.sending [type=submit]::after{content:"";display:inline-block;width:.85em;height:.85em;margin-left:.6em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.1em;animation:spin .7s linear infinite}
@@ -593,8 +593,8 @@ footer .copy-r.dev a{display:inline;min-height:0;padding:0;background:none}
 #bf.enter{animation:form-in .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes form-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
-#done.pop{animation:done-pop .6s cubic-bezier(.2,.9,.3,1) both}
-@keyframes done-pop{0%{opacity:0;transform:translateY(16px) scale(.94)}60%{opacity:1;transform:translateY(0) scale(1.015)}100%{opacity:1;transform:none}}
+#done.pop{animation:done-pop .65s cubic-bezier(.2,.9,.3,1) both;padding:24px 26px;border-radius:22px;outline:3px solid var(--green);outline-offset:3px;box-shadow:0 2px 4px rgba(0,0,0,.1),0 28px 54px -14px rgba(0,0,0,.45)}
+@keyframes done-pop{0%{opacity:0;transform:translateY(18px) scale(.94)}55%{opacity:1;transform:translateY(0) scale(1.04)}100%{opacity:1;transform:none}}
 #done.pop>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:.18s}
 #done.pop>.tick{animation:none}
 #done.pop>:nth-child(3){animation-delay:.26s}#done.pop>:nth-child(4){animation-delay:.34s}#done.pop>:nth-child(5){animation-delay:.42s}

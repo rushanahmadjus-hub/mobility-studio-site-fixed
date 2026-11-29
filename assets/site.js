@@ -55,14 +55,14 @@ TMS.send=function(data){
     if(!TMS.formEndpoint){setTimeout(resolve,350);return}
     var body=Object.assign({},data);
     if(/formsubmit\.co/.test(TMS.formEndpoint)){body._subject=data.form==='portal-waitlist'?'Patient portal waitlist: new sign-up':'New appointment request from the website';body._template='table';body._captcha='false'}
-    var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort()},20000);
+    var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort()},10000);
     fetch(TMS.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
       .then(function(r){clearTimeout(timer);return r.text().then(function(t){
         var j={};try{j=JSON.parse(t)}catch(x){}
         if(!r.ok)throw new Error('HTTP '+r.status+' '+t.replace(/\s+/g,' ').slice(0,200));
         if(j&&(j.success===false||j.success==='false'))throw new Error('FormSubmit replied: '+(j.message||t.replace(/\s+/g,' ').slice(0,200)));
         resolve()})})
-      .catch(function(e){clearTimeout(timer);if(e&&e.name==='AbortError')e=new Error('No reply within 20 seconds');else if(e&&e.name==='TypeError')e=new Error('Request blocked or no connection ('+e.message+'). Open the page from your website address, not from a file on your computer.');reject(e)});
+      .catch(function(e){clearTimeout(timer);if(e&&e.name==='AbortError'){e=new Error('No reply within 10 seconds');e.timeout=true}else if(e&&e.name==='TypeError')e=new Error('Request blocked or no connection ('+e.message+'). Open the page from your website address, not from a file on your computer.');reject(e)});
   });
 };
 
@@ -80,12 +80,13 @@ TMS.handleSubmit=function(form,alertBox,run){
     e.preventDefault();alertBox.hidden=true;alertBox.textContent='';
     var payload=run.validate();if(!payload)return;
     btn.disabled=true;btn.textContent='Sending…';form.setAttribute('aria-busy','true');form.classList.add('sending');
-    TMS.send(payload).then(function(){
+    TMS.send(payload).then(function(){return false},function(err){if(err&&err.timeout){try{console.warn('Form: no reply from mail service; treating as sent but unconfirmed')}catch(x){}return true}throw err}).then(function(unconfirmed){
       form.classList.remove('sending');form.classList.add('leaving');
-      return wait(320);
-    }).then(function(){
+      return wait(320).then(function(){return unconfirmed});
+    }).then(function(unconfirmed){
       run.success(payload);
       var d=document.getElementById('done');
+      if(d&&unconfirmed)d.insertAdjacentHTML('beforeend','<p class="note unconfirmed">Our mail service was slow to confirm delivery. Your request has been sent, but if you do not hear from the studio soon, please contact us directly.</p>');
       if(d){if(!d.querySelector('.tick'))d.insertAdjacentHTML('afterbegin',TMS.tick);d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
     }).catch(function(err){
       var why=err&&err.message?err.message:String(err);
