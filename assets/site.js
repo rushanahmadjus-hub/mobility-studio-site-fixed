@@ -54,7 +54,7 @@ TMS.send=function(data){
   return new Promise(function(resolve,reject){
     if(!TMS.formEndpoint){setTimeout(resolve,350);return}
     var body=Object.assign({},data);
-    if(/formsubmit\.co/.test(TMS.formEndpoint)){body._subject=data.email?'Patient portal waitlist: new sign-up':'New appointment request from the website';body._template='table';body._captcha='false'}
+    if(/formsubmit\.co/.test(TMS.formEndpoint)){body._subject=data.form==='portal-waitlist'?'Patient portal waitlist: new sign-up':'New appointment request from the website';body._template='table';body._captcha='false'}
     var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort()},12000);
     fetch(TMS.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
       .then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('HTTP '+r.status);return r.json().catch(function(){return {}})})
@@ -66,18 +66,31 @@ TMS.send=function(data){
 TMS.esc=function(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
 /* Wraps a submit handler with a busy state, an error banner and focus management. */
+TMS.tick='<span class="tick" aria-hidden="true"><svg viewBox="0 0 52 52" width="52" height="52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg></span>';
+/* Pose-to-pose: rest -> sending (fields settle, button squashes) -> exit (form lifts away) -> detail (confirmation pops in).
+   Each pose is a class, so the timing lives in CSS; reduced-motion skips the waits. */
 TMS.handleSubmit=function(form,alertBox,run){
   var btn=form.querySelector('[type=submit]'),label=btn.textContent;
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function wait(ms){return new Promise(function(r){setTimeout(r,calm?0:ms)})}
   form.addEventListener('submit',function(e){
     e.preventDefault();alertBox.hidden=true;alertBox.textContent='';
     var payload=run.validate();if(!payload)return;
-    btn.disabled=true;btn.textContent='Sending…';form.setAttribute('aria-busy','true');
-    TMS.send(payload).then(function(){run.success(payload)}).catch(function(){
+    btn.disabled=true;btn.textContent='Sending…';form.setAttribute('aria-busy','true');form.classList.add('sending');
+    TMS.send(payload).then(function(){
+      form.classList.remove('sending');form.classList.add('leaving');
+      return wait(320);
+    }).then(function(){
+      run.success(payload);
+      var d=document.getElementById('done');
+      if(d){if(!d.querySelector('.tick'))d.insertAdjacentHTML('afterbegin',TMS.tick);d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
+    }).catch(function(){
       alertBox.textContent='Sorry, we couldn’t send that just now. Please check your connection and try again. Your details are still here.';
       alertBox.hidden=false;
-    }).then(function(){btn.disabled=false;btn.textContent=label;form.removeAttribute('aria-busy')});
+    }).then(function(){btn.disabled=false;btn.textContent=label;form.removeAttribute('aria-busy');form.classList.remove('sending','leaving')});
   });
 };
+
 })();
 
 /* ---- interactivity: scroll progress, sticky-header state, back-to-top, staggered reveal ---- */

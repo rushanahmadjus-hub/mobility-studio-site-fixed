@@ -568,3 +568,42 @@ footer .copy-r.dev a{display:inline;min-height:0;padding:0;background:none}
 .ph1.has-fig .cfig-page{position:absolute;right:0;top:clamp(28px,5vw,60px);width:clamp(60px,9vw,104px);height:auto;pointer-events:none}
 .ph1.has-fig h1,.ph1.has-fig .lead{padding-right:calc(clamp(60px,9vw,104px) + 16px)}
 @media print{.cfig-page,.figbox{display:none!important}}
+
+/* Membership: staging (one clear focus) and pose-to-pose states (rest -> focused -> detail) */
+#mc .card{transition:scale .35s cubic-bezier(.2,.8,.2,1),opacity .35s ease,filter .35s ease,box-shadow .35s ease,border-color .2s}
+#mc .card:hover{scale:1.015}
+#mc.staged .card.dim{opacity:.38!important;filter:grayscale(.6) blur(1.2px);scale:.965}
+#mc.staged .card.dim:hover{opacity:.7!important;filter:none}
+#mc .card.pick{scale:1.04;z-index:2;outline:3px solid var(--green);outline-offset:3px;box-shadow:0 2px 4px rgba(0,0,0,.1),0 28px 54px -14px rgba(0,0,0,.45)}
+#mc .card:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+#mc .card img{aspect-ratio:1.5}
+#ask{animation:ask-in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ask-in{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#mc .card,#ask{transition:none!important;animation:none!important}}
+
+/* Form submit: pose-to-pose (rest -> sending -> exit -> confirmation) */
+#bf{transition:opacity .3s ease,transform .3s cubic-bezier(.4,0,.2,1)}
+#bf label,#bf fieldset,#bf .consent,#bf .formnote{transition:opacity .3s ease}
+#bf.sending{transform:scale(.992);pointer-events:none}
+#bf.sending label,#bf.sending fieldset,#bf.sending .consent,#bf.sending .formnote{opacity:.5}
+#bf [type=submit]{transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#bf.sending [type=submit]{transform:scale(.96)}
+#bf.sending [type=submit]::after{content:"";display:inline-block;width:.85em;height:.85em;margin-left:.6em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.1em;animation:spin .7s linear infinite}
+#bf.leaving{opacity:0;transform:translateY(-12px) scale(.97);pointer-events:none}
+#bf.enter{animation:form-in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes form-in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+#done.pop{animation:done-pop .6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes done-pop{0%{opacity:0;transform:translateY(16px) scale(.94)}60%{opacity:1;transform:translateY(0) scale(1.015)}100%{opacity:1;transform:none}}
+#done.pop>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:.18s}
+#done.pop>.tick{animation:none}
+#done.pop>:nth-child(3){animation-delay:.26s}#done.pop>:nth-child(4){animation-delay:.34s}#done.pop>:nth-child(5){animation-delay:.42s}
+.tick{display:block;width:52px;height:52px;margin:0 0 14px;color:var(--ok)}
+.tick svg{display:block;overflow:visible}
+.tick circle{fill:color-mix(in srgb,var(--ok) 12%,transparent);stroke:currentColor;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:tick-pop .5s cubic-bezier(.2,1.5,.4,1) .08s both}
+.tick path{fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:tick-draw .45s ease-out .4s forwards}
+@keyframes tick-pop{from{transform:scale(.3);opacity:0}}
+@keyframes tick-draw{to{stroke-dashoffset:0}}
+.alert:not([hidden]){animation:shake .42s ease}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){#bf,#bf *,#done,#done>*,.tick circle,.tick path,.alert{animation:none!important;transition:none!important}.tick path{stroke-dashoffset:0}#bf.leaving{opacity:0}}
