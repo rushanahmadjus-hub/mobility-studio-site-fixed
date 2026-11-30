@@ -607,3 +607,17 @@ footer .copy-r.dev a{display:inline;min-height:0;padding:0;background:none}
 .alert:not([hidden]){animation:shake .42s ease}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){#bf,#bf *,#done,#done>*,.tick circle,.tick path,.alert{animation:none!important;transition:none!important}.tick path{stroke-dashoffset:0}#bf.leaving{opacity:0}}
+
+/* Service pages: photo left, text + CTA right on wider screens */
+.svc .stext>.btn{margin-top:22px}
+@media(min-width:861px){
+.svc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(28px,4vw,56px);align-items:start}
+.svc .sphoto{margin:0;max-height:none;position:sticky;top:96px}
+.svc .stext .h3{margin-top:0}
+.svc .stext>.btn{margin-top:26px}
+}
+
+/* Tighter spacing around "Other services" on service pages */
+main>section.rel,main>section.rel.rv{margin-top:clamp(20px,3vw,32px);padding-top:0}
+main:has(.rel){padding-bottom:0}
+main:has(.rel)+footer{padding-top:clamp(20px,3vw,32px)}
