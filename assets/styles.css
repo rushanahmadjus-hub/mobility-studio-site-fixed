@@ -570,8 +570,7 @@ footer .copy-r.dev a{display:inline;min-height:0;padding:0;background:none}
 @media print{.cfig-page,.figbox{display:none!important}}
 
 /* Membership: staging (one clear focus) and pose-to-pose states (rest -> focused -> detail) */
-#mc .card{transition:scale .35s cubic-bezier(.2,.8,.2,1),opacity .35s ease,filter .35s ease,box-shadow .35s ease,border-color .2s}
-#mc .card:hover{scale:1.015}
+#mc .card{transition:transform .18s ease-out,scale .35s cubic-bezier(.2,.8,.2,1),opacity .35s ease,filter .35s ease,box-shadow .35s ease,border-color .2s}
 #mc.staged .card.dim{opacity:.38!important;filter:grayscale(.6) blur(1.2px);scale:.965}
 #mc.staged .card.dim:hover{opacity:.7!important;filter:none}
 #mc .card.pick{scale:1.04;z-index:2;outline:3px solid var(--green);outline-offset:3px;box-shadow:0 2px 4px rgba(0,0,0,.1),0 28px 54px -14px rgba(0,0,0,.45)}
@@ -878,3 +877,7 @@ html.aov-lock{overflow:hidden}
 .art .go{padding-top:12px;line-height:1.5}
 
 .aov-body .src{font-size:.88rem;line-height:1.6}.aov-body .src a{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+
+/* Uniform tile motion: every tile grid tilts, settles and reveals the same way on every page */
+.tiles{perspective:1100px}
+main>section.blk{padding-top:var(--block)}
