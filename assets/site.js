@@ -111,8 +111,9 @@ function upd(){tick=false;var y=window.scrollY,h=document.documentElement.scroll
 addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});upd();
 var items=document.querySelectorAll('.cards>*,.tiles>*,.pills li,footer .cols>div');
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
- var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=.1)e.target.classList.add('in');else if(e.intersectionRatio===0)e.target.classList.remove('in')})},{threshold:[0,.1],rootMargin:'0px 0px -30px 0px'});
- items.forEach(function(el,i){var sib=[].indexOf.call(el.parentNode.children,el);el.style.setProperty('--d',Math.min(sib,6)*.07+'s');el.classList.add('rvi');io.observe(el)});
+ /* reveal once: tiles already on screen at load play together in order; the rest play as they arrive, and never switch off again */
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1,rootMargin:'0px 0px -30px 0px'});
+ items.forEach(function(el){var sib=[].indexOf.call(el.parentNode.children,el);el.style.setProperty('--d',Math.min(sib,6)*.07+'s');el.classList.add('rvi');io.observe(el)});
 }
 })();
 
