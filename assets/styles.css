@@ -810,3 +810,6 @@ html::before,html::after,body::after{display:none!important}
   .hero .copy .btn{margin-top:clamp(4px,1vh,12px);margin-bottom:0;padding-block:clamp(10px,1.6vh,14px)}
   .hero .photo{min-height:0;height:100%}
 }
+/* Conditions listing: pull content up so the first row of cards sits fully in view */
+.ph1.tight{padding-top:clamp(12px,1.6vw,24px)}
+@media(min-width:1021px){.ph1.tight+.tools{margin-top:0}}
