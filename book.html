@@ -18,7 +18,8 @@
 <label>Email address<input id="em" name="email" type="email" required autocomplete="email" inputmode="email"><span class="err" id="err-em"></span></label>
 <label>What would you like help with?<select id="reason"><option>Pain or discomfort</option><option>Injury</option><option>Recovery after surgery</option><option>Strength or fitness</option><option>Not sure yet</option></select></label>
 <label>Service of interest<select id="svc"><option>Not sure yet</option><option>Physiotherapy</option><option>Chiropractic care</option><option>Pilates</option><option>Gym and strength</option><option>Rehabilitation</option><option>Neuro-rehabilitation</option><option>Aquatic therapy</option><option>Yoga</option><option>Therapeutic massage</option></select></label>
-<fieldset class="fs"><legend>Preferred times (optional)</legend><div class="chips" id="tm"></div></fieldset>
+<fieldset class="fs"><legend>Preferred date and time (optional)</legend><div id="sched"></div></fieldset>
+<fieldset class="fs"><legend>Or tell us what suits you in general (optional)</legend><div class="chips" id="tm"></div></fieldset>
 <p class="note formnote">This form is for people aged 18 and over. If the appointment is for someone under 18, a parent or legal guardian must make the request. We use these details only to respond to you. See our <a href="privacy.html">privacy notice</a>.</p><div class="consent"><input type="checkbox" id="consent" name="consent" required><label for="consent">I have read the <a href="privacy.html">privacy notice</a> and I agree that The Mobility Studio™ may use the details above to contact me about this request. I can withdraw my consent at any time.</label></div><span class="err" id="err-consent"></span>
 <div class="alert" id="form-alert" role="alert" hidden></div>
 <button class="btn" type="submit">Request an appointment</button></form>
@@ -31,6 +32,7 @@
 <div><h2 class="fh">Studio</h2><a href="book.html">Book an appointment</a><a href="portal.html">Patient portal</a><a href="privacy.html">Privacy notice</a><a href="disclaimer.html">Medical disclaimer</a></div>
 </div><p class="disc">Information on this site is educational and does not replace an individual clinical assessment. If you have sudden severe pain, weakness, numbness, loss of bladder or bowel control, or have had a serious injury, seek urgent medical care.</p><p class="copy-r">&copy; <span id="yr">2026</span> The Mobility Studio™. All rights reserved.</p><p class="copy-r dev">Developed by <a href="https://potli.world" target="_blank" rel="noopener">Potli</a></p></div></footer>
 <script src="assets/site.js"></script>
+<script src="assets/picker.js"></script>
 <script>(function(){
 var ck=document.getElementById('consent');
 function vC(){var ok=ck.checked;TMS.fieldError(ck,ok?'':'Please tick the box to confirm your consent, or we cannot contact you.');return ok}
@@ -52,9 +54,9 @@ n.addEventListener('input',function(){if(n.hasAttribute('aria-invalid'))vN()});p
 TMS.handleSubmit(f,al,{
  validate:function(){var a=vN(),b=vP(),e2=vE(),c=vC();if(!a||!b||!e2||!c){(!a?n:!b?p:!e2?em:ck).focus();return null}
   var t=[].filter.call(tm.children,function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return x.textContent}).join(', ')||'Any time';
-  return{form:'appointment-request',name:n.value.trim(),phone:p.value.trim(),email:em.value.trim(),reason:r.value,service:sv.value,preferred_times:t,interest:it,consent:cr().consent,consent_notice_version:cr().consent_notice_version,consent_time:cr().consent_time}},
+  return{form:'appointment-request',name:n.value.trim(),phone:p.value.trim(),email:em.value.trim(),reason:r.value,service:sv.value,preferred_times:t,preferred_date:(window.TMSPick?TMSPick.dateText():''),preferred_time:(window.TMSPick?TMSPick.timeText():''),interest:it,consent:cr().consent,consent_notice_version:cr().consent_notice_version,consent_time:cr().consent_time}},
  success:function(x){var E=TMS.esc;
-  d.innerHTML='<h2>Thank you, '+E(x.name)+'</h2><p>We have your request and will contact you on '+E(x.phone)+' or at '+E(x.email)+' to confirm a time. It is not a confirmed booking until you hear from us.</p><div class="sum"><div><b>Help with</b>'+E(x.reason)+'</div><div><b>Service</b>'+E(x.service)+'</div><div><b>Preferred times</b>'+E(x.preferred_times)+'</div>'+(x.interest?'<div><b>Programme</b>'+E(x.interest)+'</div>':'')+'</div><button class="btn alt" id="ed" type="button">Edit request</button>';
+  d.innerHTML='<h2>Thank you, '+E(x.name)+'</h2><p>We have your request and will contact you on '+E(x.phone)+' or at '+E(x.email)+' to confirm a time. It is not a confirmed booking until you hear from us.</p><div class="sum"><div><b>Help with</b>'+E(x.reason)+'</div><div><b>Service</b>'+E(x.service)+'</div><div><b>Preferred date</b>'+E(x.preferred_date||'Any date')+'</div><div><b>Preferred time</b>'+E(x.preferred_time||'Any time')+'</div><div><b>General times</b>'+E(x.preferred_times)+'</div>'+(x.interest?'<div><b>Programme</b>'+E(x.interest)+'</div>':'')+'</div><button class="btn alt" id="ed" type="button">Edit request</button>';
   d.hidden=false;f.hidden=true;d.tabIndex=-1;d.scrollIntoView({behavior:'smooth',block:'center'});d.focus({preventScroll:true});
   document.getElementById('ed').onclick=function(){d.hidden=true;d.classList.remove('pop');f.hidden=false;f.classList.remove('enter');void f.offsetWidth;f.classList.add('enter');n.focus()}}
 });})();</script></body></html>
