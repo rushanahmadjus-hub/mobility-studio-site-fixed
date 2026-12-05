@@ -868,3 +868,13 @@ html.aov-lock{overflow:hidden}
 .aov-body,.aov-list{min-height:0}
 @media(max-width:760px){.aov-panel{grid-template-rows:auto minmax(0,1fr);height:92vh}}
 .aov-list h2{font-size:1.05rem;margin:0 0 12px;padding-left:14px}
+/* Insights tiles: compact, even height; read time sits beside the Read link so chips never wrap */
+.card.flat.art{position:relative;padding:clamp(18px,2vw,24px) clamp(18px,2vw,24px) clamp(16px,1.8vw,22px)}
+.art .meta{flex-wrap:nowrap;margin-bottom:8px}
+.art .meta span{white-space:nowrap}
+.art .meta span:nth-child(2){position:absolute;right:clamp(18px,2vw,24px);bottom:calc(clamp(16px,1.8vw,22px) + 2px);background:none;padding:0;color:var(--muted);font-size:.82rem;line-height:1.5}
+.art h2.h3{font-size:1.2rem;line-height:1.25;margin:0 0 .4em}
+.art>p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;line-height:1.55;margin:0}
+.art .go{padding-top:12px;line-height:1.5}
+
+.aov-body .src{font-size:.88rem;line-height:1.6}.aov-body .src a{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
