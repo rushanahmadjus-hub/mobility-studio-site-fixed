@@ -1,15 +1,17 @@
 /* Theme: Auto (follows local sunrise and sunset) / Light / Dark. Saved in localStorage. */
 (function(){
 var root=document.documentElement,KEY='ms-theme',MODES=['auto','light','dark'];
-function saved(){try{var v=localStorage.getItem(KEY);return MODES.indexOf(v)>-1?v:'auto'}catch(e){return 'auto'}}
-function store(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+/* Consent gate: the theme choice and location are only saved if the visitor allowed 'Preferences' (see consent.js). */
+function allowed(){try{var o=JSON.parse(localStorage.getItem('ms-consent'));return !!(o&&o.prefs&&o.v&&Date.now()-o.ts<365*864e5)}catch(e){return false}}
+function saved(){if(!allowed())return 'auto';try{var v=localStorage.getItem(KEY);return MODES.indexOf(v)>-1?v:'auto'}catch(e){return 'auto'}}
+function store(v){if(!allowed())return;try{localStorage.setItem(KEY,v)}catch(e){}}
 /* ---- sunrise / sunset (NOAA solar-position maths, computed in the browser) ---- */
 var LOC_KEY='ms-loc',D=Math.PI/180;
 /* Optional: set the studio's own coordinates here, e.g. {lat:12.97,lng:77.59}, to use them when the visitor's location is unknown. */
 var SITE_LOC=null;
 var TZ={'Asia/Calcutta':[22.57,88.36],'Asia/Kolkata':[22.57,88.36],'Asia/Dubai':[25.2,55.27],'Asia/Singapore':[1.35,103.82],'Asia/Tokyo':[35.68,139.69],'Asia/Hong_Kong':[22.32,114.17],'Asia/Shanghai':[31.23,121.47],'Asia/Karachi':[24.86,67.01],'Asia/Dhaka':[23.81,90.41],'Asia/Colombo':[6.93,79.86],'Asia/Kathmandu':[27.7,85.32],'Asia/Bangkok':[13.75,100.5],'Asia/Jakarta':[-6.2,106.85],'Asia/Manila':[14.6,120.98],'Asia/Seoul':[37.57,126.98],'Asia/Riyadh':[24.71,46.68],'Asia/Jerusalem':[31.77,35.22],'Europe/London':[51.51,-0.13],'Europe/Dublin':[53.35,-6.26],'Europe/Paris':[48.86,2.35],'Europe/Berlin':[52.52,13.4],'Europe/Madrid':[40.42,-3.7],'Europe/Rome':[41.9,12.5],'Europe/Amsterdam':[52.37,4.9],'Europe/Moscow':[55.76,37.62],'Europe/Istanbul':[41.01,28.98],'Africa/Cairo':[30.04,31.24],'Africa/Lagos':[6.52,3.38],'Africa/Johannesburg':[-26.2,28.05],'Africa/Nairobi':[-1.29,36.82],'America/New_York':[40.71,-74.01],'America/Chicago':[41.88,-87.63],'America/Denver':[39.74,-104.99],'America/Los_Angeles':[34.05,-118.24],'America/Toronto':[43.65,-79.38],'America/Vancouver':[49.28,-123.12],'America/Mexico_City':[19.43,-99.13],'America/Sao_Paulo':[-23.55,-46.63],'America/Argentina/Buenos_Aires':[-34.6,-58.38],'Australia/Sydney':[-33.87,151.21],'Australia/Melbourne':[-37.81,144.96],'Australia/Perth':[-31.95,115.86],'Pacific/Auckland':[-36.85,174.76]};
-function loadLoc(){try{var o=JSON.parse(localStorage.getItem(LOC_KEY));if(o&&isFinite(o.lat)&&isFinite(o.lng))return o}catch(e){}return null}
-function saveLoc(o){try{localStorage.setItem(LOC_KEY,JSON.stringify(o))}catch(e){}}
+function loadLoc(){if(!allowed())return null;try{var o=JSON.parse(localStorage.getItem(LOC_KEY));if(o&&isFinite(o.lat)&&isFinite(o.lng))return o}catch(e){}return null}
+function saveLoc(o){if(!allowed())return;try{localStorage.setItem(LOC_KEY,JSON.stringify(o))}catch(e){}}
 function guessLoc(){
   var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
   if(TZ[z])return{lat:TZ[z][0],lng:TZ[z][1]};
@@ -32,11 +34,11 @@ function sunElevation(ms,lat,lng){
 }
 function byTime(){var l=where();return sunElevation(Date.now(),l.lat,l.lng)>-0.833?'light':'dark'}  /* light between sunrise and sunset */
 function askLocation(cb){
-  if(!navigator.geolocation)return;
+  if(!allowed()||!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(function(p){saveLoc({lat:p.coords.latitude,lng:p.coords.longitude});cb&&cb()},function(){},{maximumAge:864e5,timeout:8000});
 }
 /* use precise location silently if the visitor has already allowed it */
-try{if(!loadLoc()&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state==='granted')askLocation(function(){apply(root.getAttribute('data-theme-mode')||'auto')})})}catch(e){}
+try{if(allowed()&&!loadLoc()&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state==='granted')askLocation(function(){apply(root.getAttribute('data-theme-mode')||'auto')})})}catch(e){}
 function apply(mode){
   var eff=mode==='auto'?byTime():mode;
   root.setAttribute('data-theme',eff);root.setAttribute('data-theme-mode',mode);
@@ -71,6 +73,11 @@ document.addEventListener('DOMContentLoaded',function(){
     if(next==='auto'&&!loadLoc())askLocation(function(){apply('auto');paint()});
   });
   paint();
+  document.addEventListener('tms-consent',function(){
+    /* Preferences withdrawn: forget saved theme, fall back to Auto (time-zone estimate). Granted: keep the current look and save it. */
+    if(allowed()){store(root.getAttribute('data-theme-mode')||'auto')}else{apply('auto')}
+    paint();
+  });
   setInterval(function(){if((root.getAttribute('data-theme-mode')||'auto')==='auto'){apply('auto');paint()}},60000);
 });
 })();

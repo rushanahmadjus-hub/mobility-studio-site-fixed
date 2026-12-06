@@ -28,7 +28,7 @@
 <div><h2 class="fh">Conditions</h2><a href="conditions/back-pain.html">Back pain</a><a href="conditions/neck-pain.html">Neck pain</a><a href="conditions/headaches.html">Headaches</a><a href="conditions/shoulder-pain.html">Shoulder pain</a><a href="conditions/knee-pain.html">Knee pain</a><a href="conditions.html">All conditions</a></div>
 <div><h2 class="fh">Services</h2><a href="services/physiotherapy.html">Physiotherapy</a><a href="services/chiropractic-care.html">Chiropractic care</a><a href="services/pilates.html">Pilates</a><a href="services/gym-and-strength.html">Gym and strength</a><a href="services/rehabilitation.html">Rehabilitation</a><a href="services/neuro-rehabilitation.html">Neuro-rehabilitation</a><a href="services/aquatic-therapy.html">Aquatic therapy</a><a href="services/yoga.html">Yoga</a><a href="services/therapeutic-massage.html">Therapeutic massage</a></div>
 <div><h2 class="fh">About</h2><a href="approach.html">Our approach</a><a href="approach.html#journey">Your journey</a><a href="membership.html">Membership</a><a href="insights.html">Insights</a></div>
-<div><h2 class="fh">Studio</h2><a href="book.html">Book an appointment</a><a href="portal.html">Patient portal</a><a href="privacy.html">Privacy notice</a><a href="disclaimer.html">Medical disclaimer</a></div>
+<div><h2 class="fh">Studio</h2><a href="book.html">Book an appointment</a><a href="portal.html">Patient portal</a><a href="privacy.html">Privacy notice</a><a href="privacy.html#privacy-choices" data-cx-open>Privacy choices</a><a href="disclaimer.html">Medical disclaimer</a></div>
 </div><p class="disc">Information on this site is educational and does not replace an individual clinical assessment. If you have sudden severe pain, weakness, numbness, loss of bladder or bowel control, or have had a serious injury, seek urgent medical care.</p><p class="copy-r">&copy; <span id="yr">2026</span> The Mobility Studio™. All rights reserved.</p><p class="copy-r dev">Developed by <a href="https://potli.world" target="_blank" rel="noopener">Potli</a></p></div></footer>
 <script src="assets/site.js"></script>
 <script src="assets/picker.js"></script>
@@ -36,7 +36,7 @@
 var ck=document.getElementById('consent');
 function vC(){var ok=ck.checked;TMS.fieldError(ck,ok?'':'Please tick the box to confirm your consent, or we cannot contact you.');return ok}
 ck.addEventListener('change',function(){if(ck.hasAttribute('aria-invalid'))vC()});
-function cr(){return{consent:'Given',consent_notice_version:'1.0',consent_time:new Date().toISOString()}}
+function cr(){return{consent:'Given',consent_notice_version:'1.1',consent_time:new Date().toISOString()}}
 var q=new URLSearchParams(location.search),r=document.getElementById('reason'),sv=document.getElementById('svc'),f=document.getElementById('bf'),al=document.getElementById('form-alert'),d=document.getElementById('done'),ctx=document.getElementById('ctx'),n=document.getElementById('n'),p=document.getElementById('p'),em=document.getElementById('em');
 function setv(el,v){[].forEach.call(el.options,function(o){if(o.text===v)el.value=v})}
 var c=q.get('concern'),sr=null;try{sr=sessionStorage.getItem('tms_reason')}catch(e){}
@@ -56,4 +56,4 @@ TMS.handleSubmit(f,al,{
   d.innerHTML='<h2>Thank you, '+E(x.name)+'</h2><p>We have your request and will contact you on '+E(x.phone)+' or at '+E(x.email)+' to confirm a time. It is not a confirmed booking until you hear from us.</p><div class="sum"><div><b>Help with</b>'+E(x.reason)+'</div><div><b>Service</b>'+E(x.service)+'</div><div><b>Preferred date</b>'+E(x.preferred_date||'Any date')+'</div><div><b>Preferred time</b>'+E(x.preferred_time||'Any time')+'</div>'+(x.interest?'<div><b>Programme</b>'+E(x.interest)+'</div>':'')+'</div><button class="btn alt" id="ed" type="button">Edit request</button>';
   d.hidden=false;f.hidden=true;d.tabIndex=-1;d.scrollIntoView({behavior:'smooth',block:'center'});d.focus({preventScroll:true});
   document.getElementById('ed').onclick=function(){d.hidden=true;d.classList.remove('pop');f.hidden=false;f.classList.remove('enter');void f.offsetWidth;f.classList.add('enter');n.focus()}}
-});})();</script></body></html>
+});})();</script><script src="assets/consent.js" defer></script></body></html>
