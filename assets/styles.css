@@ -940,3 +940,16 @@ main>section.blk{padding-top:var(--block)}
 .cxt th,.cxt td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
 .cxt th{font-weight:600}
 .cxt code{font-size:.85em;word-break:break-all}
+/*improve:start*/
+/* Light-theme green darkened slightly so white button text passes WCAG AA (4.19 -> 4.68:1) */
+:root:not([data-theme="dark"]){--green:#6e7856}
+/* Green as body-size text fails contrast on the cream background; use the darker green */
+.tiles .go{color:var(--green-d)}
+/* Tap targets: list links and the credit link were 19-20px tall (WCAG 2.2 asks for 24px minimum) */
+.plain a,.rel a:not(.chip){display:inline-block;padding:8px 0}
+main li a,main p a{padding-block:2px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px}
+/* Small helper text was 11.8px; keep it legible on phones */
+.sch-lbl,.cal-dow,.aov-list small,.aov-m small{font-size:max(.8rem,12.8px)}
+@media (max-width:600px){.crumb{font-size:.9rem}}
+/*improve:end*/
